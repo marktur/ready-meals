@@ -63,6 +63,12 @@ def extract(t):
  if len(s)<50 or len(s)>6000 or not re.search(r'oven|microwave|air fry|hob|steam|grill',s,re.I):raise ValueError('Cooking instructions incomplete; check product page')
  return s
 
+def image_from_page(text):
+ for raw in re.findall(r'!\[[^\]]*\]\((https://[^\s)]+)',text):
+  u=raw.rstrip('.,;');p=urlparse(u);host=(p.hostname or '').lower()
+  if p.scheme=='https' and any(x in host for x in ('waitrose','wtrecom','ocado')) and not any(x in u.lower() for x in ('logo','banner','icon','sprite')):return u
+ return None
+
 @app.get('/health')
 def health():return {'status':'ok','version':'v3-retry-cache'}
 @app.post('/lookup')
@@ -80,5 +86,5 @@ def lookup(item:Lookup):
   wanted={w for w in re.findall(r'[a-z0-9]+',item.name.lower()) if len(w)>2 and w not in ('for','and','the','waitrose','partners')}
   got=set(re.findall(r'[a-z0-9]+',title.lower()))
   if wanted and len(wanted&got)/len(wanted)<0.6:raise ValueError('Product name mismatch; check exact URL')
-  return {'name':title,'store':item.store,'url':url,'instructions':extract(t),'checked':datetime.now(timezone.utc).isoformat(),'status':'needs_review'}
+  return {'name':title,'store':item.store,'url':url,'instructions':extract(t),'image_url':image_from_page(t),'checked':datetime.now(timezone.utc).isoformat(),'status':'needs_review'}
  except (ValueError,requests.RequestException) as e:raise HTTPException(422,str(e))
