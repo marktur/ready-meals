@@ -1,1 +1,1 @@
-Update server/main.py from backend/main.py and GitHub Pages root files from site/. Recheck saved meals to attempt to populate photos. Some product pages may not expose an image; in that case no photo appears. Existing localStorage keys are unchanged.
+Replace server/main.py with backend/main.py, and GitHub Pages root files with those from site/. This removes arbitrary photo matching and adds Remove photo. Recheck a meal after deploying; if no confidently matched photo is found it will have no photo. Saved meals are retained in the same browser. Export a backup first.
